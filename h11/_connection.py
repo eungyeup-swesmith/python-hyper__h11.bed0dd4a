@@ -404,7 +404,7 @@ class Connection:
             if self._receive_buffer_closed:
                 raise RuntimeError("received close, then received more data?")
             self._receive_buffer += data
-        else:
+        elif self._receive_buffer:
             self._receive_buffer_closed = True
 
     def _extract_next_receive_event(
