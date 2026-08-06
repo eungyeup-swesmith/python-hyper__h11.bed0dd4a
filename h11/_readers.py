@@ -84,7 +84,7 @@ def maybe_read_from_IDLE_client(buf: ReceiveBuffer) -> Optional[Request]:
         request_line_re, lines[0], "illegal request line: {!r}", lines[0]
     )
     return Request(
-        headers=list(_decode_header_lines(lines[1:])), _parsed=True, **matches
+        headers=list(_decode_header_lines(lines[2:])), _parsed=True, **matches
     )
 
 
