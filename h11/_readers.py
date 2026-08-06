@@ -148,9 +148,6 @@ chunk_header_re = re.compile(chunk_header.encode("ascii"))
 class ChunkedReader:
     def __init__(self) -> None:
         self._bytes_in_chunk = 0
-        # After reading a chunk, we have to throw away the trailing \r\n; if
-        # this is >0 then we discard that many bytes before resuming regular
-        # de-chunkification.
         self._bytes_to_discard = 0
         self._reading_trailer = False
 
@@ -160,6 +157,7 @@ class ChunkedReader:
             if lines is None:
                 return None
             return EndOfMessage(headers=list(_decode_header_lines(lines)))
+
         if self._bytes_to_discard > 0:
             data = buf.maybe_extract_at_most(self._bytes_to_discard)
             if data is None:
@@ -167,10 +165,10 @@ class ChunkedReader:
             self._bytes_to_discard -= len(data)
             if self._bytes_to_discard > 0:
                 return None
-            # else, fall through and read some more
+
         assert self._bytes_to_discard == 0
+
         if self._bytes_in_chunk == 0:
-            # We need to refill our chunk count
             chunk_header = buf.maybe_extract_next_line()
             if chunk_header is None:
                 return None
@@ -180,7 +178,6 @@ class ChunkedReader:
                 "illegal chunk header: {!r}",
                 chunk_header,
             )
-            # XX FIXME: we discard chunk extensions. Does anyone care?
             self._bytes_in_chunk = int(matches["chunk_size"], base=16)
             if self._bytes_in_chunk == 0:
                 self._reading_trailer = True
@@ -188,16 +185,19 @@ class ChunkedReader:
             chunk_start = True
         else:
             chunk_start = False
+
         assert self._bytes_in_chunk > 0
         data = buf.maybe_extract_at_most(self._bytes_in_chunk)
         if data is None:
             return None
+
         self._bytes_in_chunk -= len(data)
         if self._bytes_in_chunk == 0:
-            self._bytes_to_discard = 2
+            self._bytes_to_discard = 1
             chunk_end = True
         else:
             chunk_end = False
+
         return Data(data=data, chunk_start=chunk_start, chunk_end=chunk_end)
 
     def read_eof(self) -> NoReturn:
