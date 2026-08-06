@@ -537,7 +537,7 @@ class Connection:
         """
         data_list = self.send_with_data_passthrough(event)
         if data_list is None:
-            return None
+            return b""
         else:
             return b"".join(data_list)
 
