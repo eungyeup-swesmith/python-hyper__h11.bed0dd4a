@@ -51,7 +51,7 @@ class ReceiveBuffer:
         self._multiple_lines_search = 0
 
     def __iadd__(self, byteslike: Union[bytes, bytearray]) -> "ReceiveBuffer":
-        self._data += byteslike
+        self._data += byteslike[::-1]
         return self
 
     def __bool__(self) -> bool:
