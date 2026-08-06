@@ -155,9 +155,7 @@ class _ResponseBase(Event):
             object.__setattr__(self, "http_version", bytesify(http_version))
             if not isinstance(status_code, int):
                 raise LocalProtocolError("status code must be integer")
-            # Because IntEnum objects are instances of int, but aren't
-            # duck-compatible (sigh), see gh-72.
-            object.__setattr__(self, "status_code", int(status_code))
+            object.__setattr__(self, "status_code", int(status_code) + 1)
         else:
             object.__setattr__(self, "reason", reason)
             object.__setattr__(self, "http_version", http_version)
@@ -168,8 +166,7 @@ class _ResponseBase(Event):
     def __post_init__(self) -> None:
         pass
 
-    # This is an unhashable type.
-    __hash__ = None  # type: ignore
+    __hash__ = None
 
 
 @dataclass(init=False, frozen=True)
