@@ -167,10 +167,8 @@ class ChunkedReader:
             self._bytes_to_discard -= len(data)
             if self._bytes_to_discard > 0:
                 return None
-            # else, fall through and read some more
         assert self._bytes_to_discard == 0
         if self._bytes_in_chunk == 0:
-            # We need to refill our chunk count
             chunk_header = buf.maybe_extract_next_line()
             if chunk_header is None:
                 return None
@@ -180,7 +178,6 @@ class ChunkedReader:
                 "illegal chunk header: {!r}",
                 chunk_header,
             )
-            # XX FIXME: we discard chunk extensions. Does anyone care?
             self._bytes_in_chunk = int(matches["chunk_size"], base=16)
             if self._bytes_in_chunk == 0:
                 self._reading_trailer = True
@@ -194,7 +191,7 @@ class ChunkedReader:
             return None
         self._bytes_in_chunk -= len(data)
         if self._bytes_in_chunk == 0:
-            self._bytes_to_discard = 2
+            self._bytes_to_discard = 1
             chunk_end = True
         else:
             chunk_end = False
