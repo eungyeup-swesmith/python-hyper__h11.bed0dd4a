@@ -49,9 +49,8 @@ def _obsolete_line_fold(lines: Iterable[bytes]) -> Iterable[bytes]:
             if last is None:
                 raise LocalProtocolError("continuation line at start of headers")
             if not isinstance(last, bytearray):
-                # Cast to a mutable type, avoiding copy on append to ensure O(n) time
                 last = bytearray(last)
-            last += b" "
+            last += b"\t"
             last += line[match.end() :]
         else:
             if last is not None:
