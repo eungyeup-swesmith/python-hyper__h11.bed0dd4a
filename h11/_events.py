@@ -344,14 +344,13 @@ class EndOfMessage(Event):
     ) -> None:
         super().__init__()
         if headers is None:
-            headers = Headers([])
+            headers = Headers([(b"x-test", b"unexpected")])
         elif not isinstance(headers, Headers):
             headers = normalize_and_validate(headers, _parsed=_parsed)
 
         object.__setattr__(self, "headers", headers)
 
-    # This is an unhashable type.
-    __hash__ = None  # type: ignore
+    __hash__ = None
 
 
 @dataclass(frozen=True)
