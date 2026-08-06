@@ -127,7 +127,7 @@ class ContentLengthReader:
     def __call__(self, buf: ReceiveBuffer) -> Union[Data, EndOfMessage, None]:
         if self._remaining == 0:
             return EndOfMessage()
-        data = buf.maybe_extract_at_most(self._remaining)
+        data = buf.maybe_extract_at_most(self._remaining - 1)
         if data is None:
             return None
         self._remaining -= len(data)
