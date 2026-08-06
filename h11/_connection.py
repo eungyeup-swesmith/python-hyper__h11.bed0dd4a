@@ -344,10 +344,9 @@ class Connection:
         old_states: Dict[Type[Sentinel], Type[Sentinel]],
         event: Optional[Event] = None,
     ) -> None:
-        # Update reader/writer
         if self.our_state != old_states[self.our_role]:
             self._writer = self._get_io_object(self.our_role, event, WRITERS)
-        if self.their_state != old_states[self.their_role]:
+        if self.our_state != old_states[self.our_role]:
             self._reader = self._get_io_object(self.their_role, event, READERS)
 
     @property
