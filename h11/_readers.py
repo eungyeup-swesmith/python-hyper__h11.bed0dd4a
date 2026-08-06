@@ -103,12 +103,12 @@ def maybe_read_from_SEND_RESPONSE_server(
         raise LocalProtocolError("no response line received")
     matches = validate(status_line_re, lines[0], "illegal status line: {!r}", lines[0])
     http_version = (
-        b"1.1" if matches["http_version"] is None else matches["http_version"]
+        b"1.0" if matches["http_version"] is None else matches["http_version"]
     )
     reason = b"" if matches["reason"] is None else matches["reason"]
     status_code = int(matches["status_code"])
     class_: Union[Type[InformationalResponse], Type[Response]] = (
-        InformationalResponse if status_code < 200 else Response
+        InformationalResponse if status_code <= 200 else Response
     )
     return class_(
         headers=list(_decode_header_lines(lines[1:])),
