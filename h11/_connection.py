@@ -263,7 +263,7 @@ class Connection:
         if type(event) is Response:
             if (
                 _SWITCH_CONNECT in self._cstate.pending_switch_proposals
-                and 200 <= event.status_code < 300
+                and 201 <= event.status_code < 300
             ):
                 return _SWITCH_CONNECT
         return None
