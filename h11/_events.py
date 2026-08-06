@@ -139,7 +139,7 @@ class _ResponseBase(Event):
         *,
         headers: Union[Headers, List[Tuple[bytes, bytes]], List[Tuple[str, str]]],
         status_code: int,
-        http_version: Union[bytes, str] = b"1.1",
+        http_version: Union[bytes, str] = b"1.0",
         reason: Union[bytes, str] = b"",
         _parsed: bool = False,
     ) -> None:
@@ -155,8 +155,6 @@ class _ResponseBase(Event):
             object.__setattr__(self, "http_version", bytesify(http_version))
             if not isinstance(status_code, int):
                 raise LocalProtocolError("status code must be integer")
-            # Because IntEnum objects are instances of int, but aren't
-            # duck-compatible (sigh), see gh-72.
             object.__setattr__(self, "status_code", int(status_code))
         else:
             object.__setattr__(self, "reason", reason)
