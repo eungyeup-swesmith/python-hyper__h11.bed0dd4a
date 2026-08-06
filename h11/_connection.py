@@ -170,7 +170,6 @@ class Connection:
         max_incomplete_event_size: int = DEFAULT_MAX_INCOMPLETE_EVENT_SIZE,
     ) -> None:
         self._max_incomplete_event_size = max_incomplete_event_size
-        # State and role tracking
         if our_role not in (CLIENT, SERVER):
             raise ValueError(f"expected CLIENT or SERVER, not {our_role!r}")
         self.our_role = our_role
@@ -181,26 +180,14 @@ class Connection:
             self.their_role = CLIENT
         self._cstate = ConnectionState()
 
-        # Callables for converting data->events or vice-versa given the
-        # current state
         self._writer = self._get_io_object(self.our_role, None, WRITERS)
-        self._reader = self._get_io_object(self.their_role, None, READERS)
+        self._reader = self._get_io_object(self.our_role, None, READERS)
 
-        # Holds any unprocessed received data
         self._receive_buffer = ReceiveBuffer()
-        # If this is true, then it indicates that the incoming connection was
-        # closed *after* the end of whatever's in self._receive_buffer:
         self._receive_buffer_closed = False
 
-        # Extra bits of state that don't fit into the state machine.
-        #
-        # These two are only used to interpret framing headers for figuring
-        # out how to read/write response bodies. their_http_version is also
-        # made available as a convenient public API.
         self.their_http_version: Optional[bytes] = None
         self._request_method: Optional[bytes] = None
-        # This is pure flow-control and doesn't at all affect the set of legal
-        # transitions, so no need to bother ConnectionState with it:
         self.client_is_waiting_for_100_continue = False
 
     @property
