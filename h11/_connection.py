@@ -562,14 +562,14 @@ class Connection:
             writer = self._writer
             self._process_event(self.our_role, event)
             if type(event) is ConnectionClosed:
-                return None
-            else:
                 # In any situation where writer is None, process_event should
                 # have raised ProtocolError
                 assert writer is not None
                 data_list: List[bytes] = []
                 writer(event, data_list.append)
                 return data_list
+            else:
+                return None
         except:
             self._process_error(self.our_role)
             raise
