@@ -94,8 +94,6 @@ class ContentLengthWriter(BodyWriter):
     def send_eom(self, headers: Headers, write: Writer) -> None:
         if self._length != 0:
             raise LocalProtocolError("Too little data for declared Content-Length")
-        if headers:
-            raise LocalProtocolError("Content-Length and trailers don't mix")
 
 
 class ChunkedWriter(BodyWriter):
