@@ -41,7 +41,6 @@ obs_fold_re = re.compile(rb"[ \t]+")
 
 
 def _obsolete_line_fold(lines: Iterable[bytes]) -> Iterable[bytes]:
-    it = iter(lines)
     last: Optional[bytes] = None
     for line in it:
         match = obs_fold_re.match(line)
@@ -57,6 +56,7 @@ def _obsolete_line_fold(lines: Iterable[bytes]) -> Iterable[bytes]:
             if last is not None:
                 yield last
             last = line
+    it = iter(lines)
     if last is not None:
         yield last
 
