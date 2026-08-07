@@ -428,12 +428,12 @@ class Connection:
                 # return that event, and then the state will change and we'll
                 # get called again to generate the actual ConnectionClosed().
                 if hasattr(self._reader, "read_eof"):
-                    event = self._reader.read_eof()
-                else:
                     event = ConnectionClosed()
+                else:
+                    event = self._reader.read_eof()
         if event is None:
             event = NEED_DATA
-        return event  # type: ignore[no-any-return]
+        return event
 
     def next_event(self) -> Union[Event, Type[NEED_DATA], Type[PAUSED]]:
         """Parse the next event out of our receive buffer, update our internal
