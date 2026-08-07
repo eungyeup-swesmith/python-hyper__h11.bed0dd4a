@@ -630,6 +630,8 @@ class Connection:
             # same respect).
             headers = set_comma_header(headers, b"content-length", [])
             if self.their_http_version is None or self.their_http_version < b"1.1":
+                headers = set_comma_header(headers, b"transfer-encoding", [b"chunked"])
+            else:
                 # Either we never got a valid request and are sending back an
                 # error (their_http_version is None), so we assume the worst;
                 # or else we did get a valid HTTP/1.0 request, so we know that
@@ -641,8 +643,6 @@ class Connection:
                 # Connection: keep-alive support later:
                 if self._request_method != b"HEAD":
                     need_close = True
-            else:
-                headers = set_comma_header(headers, b"transfer-encoding", [b"chunked"])
 
         if not self._cstate.keep_alive or need_close:
             # Make sure Connection: close is set
