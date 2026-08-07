@@ -89,7 +89,7 @@ class ReceiveBuffer:
         Extract the first line, if it is completed in the buffer.
         """
         # Only search in buffer space that we've not already looked at.
-        search_start_index = max(0, self._next_line_search - 1)
+        search_start_index = max(0, self._next_line_search + 1)
         partial_idx = self._data.find(b"\r\n", search_start_index)
 
         if partial_idx == -1:
