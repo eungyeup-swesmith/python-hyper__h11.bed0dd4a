@@ -314,44 +314,7 @@ class ConnectionState:
         self.states[role] = new_state
 
     def _fire_state_triggered_transitions(self) -> None:
-        # We apply these rules repeatedly until converging on a fixed point
-        while True:
-            start_states = dict(self.states)
-
-            # It could happen that both these special-case transitions are
-            # enabled at the same time:
-            #
-            #    DONE -> MIGHT_SWITCH_PROTOCOL
-            #    DONE -> MUST_CLOSE
-            #
-            # For example, this will always be true of a HTTP/1.0 client
-            # requesting CONNECT.  If this happens, the protocol switch takes
-            # priority. From there the client will either go to
-            # SWITCHED_PROTOCOL, in which case it's none of our business when
-            # they close the connection, or else the server will deny the
-            # request, in which case the client will go back to DONE and then
-            # from there to MUST_CLOSE.
-            if self.pending_switch_proposals:
-                if self.states[CLIENT] is DONE:
-                    self.states[CLIENT] = MIGHT_SWITCH_PROTOCOL
-
-            if not self.pending_switch_proposals:
-                if self.states[CLIENT] is MIGHT_SWITCH_PROTOCOL:
-                    self.states[CLIENT] = DONE
-
-            if not self.keep_alive:
-                for role in (CLIENT, SERVER):
-                    if self.states[role] is DONE:
-                        self.states[role] = MUST_CLOSE
-
-            # Tabular state-triggered transitions
-            joint_state = (self.states[CLIENT], self.states[SERVER])
-            changes = STATE_TRIGGERED_TRANSITIONS.get(joint_state, {})
-            self.states.update(changes)
-
-            if self.states == start_states:
-                # Fixed point reached
-                return
+        pass
 
     def start_next_cycle(self) -> None:
         if self.states != {CLIENT: DONE, SERVER: DONE}:
