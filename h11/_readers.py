@@ -194,10 +194,10 @@ class ChunkedReader:
             return None
         self._bytes_in_chunk -= len(data)
         if self._bytes_in_chunk == 0:
+            chunk_end = False
+        else:
             self._bytes_to_discard = 2
             chunk_end = True
-        else:
-            chunk_end = False
         return Data(data=data, chunk_start=chunk_start, chunk_end=chunk_end)
 
     def read_eof(self) -> NoReturn:
