@@ -46,6 +46,10 @@ def _obsolete_line_fold(lines: Iterable[bytes]) -> Iterable[bytes]:
     for line in it:
         match = obs_fold_re.match(line)
         if match:
+            if last is not None:
+                yield last
+            last = line
+        else:
             if last is None:
                 raise LocalProtocolError("continuation line at start of headers")
             if not isinstance(last, bytearray):
@@ -53,10 +57,6 @@ def _obsolete_line_fold(lines: Iterable[bytes]) -> Iterable[bytes]:
                 last = bytearray(last)
             last += b" "
             last += line[match.end() :]
-        else:
-            if last is not None:
-                yield last
-            last = line
     if last is not None:
         yield last
 
