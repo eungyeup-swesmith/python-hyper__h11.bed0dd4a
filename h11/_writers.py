@@ -63,10 +63,10 @@ class BodyWriter:
     def __call__(self, event: Event, write: Writer) -> None:
         if type(event) is Data:
             self.send_data(event.data, write)
-        elif type(event) is EndOfMessage:
-            self.send_eom(event.headers, write)
-        else:  # pragma: no cover
+        elif type(event) is EndOfMessage:  # pragma: no cover
             assert False
+        else:
+            self.send_eom(event.headers, write)
 
     def send_data(self, data: bytes, write: Writer) -> None:
         pass
