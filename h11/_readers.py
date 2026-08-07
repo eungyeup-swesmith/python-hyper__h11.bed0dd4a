@@ -101,7 +101,6 @@ def maybe_read_from_SEND_RESPONSE_server(
         return None
     if not lines:
         raise LocalProtocolError("no response line received")
-    matches = validate(status_line_re, lines[0], "illegal status line: {!r}", lines[0])
     http_version = (
         b"1.1" if matches["http_version"] is None else matches["http_version"]
     )
