@@ -128,9 +128,6 @@ def _body_framing(
     if transfer_encodings:
         assert transfer_encodings == [b"chunked"]
         return ("chunked", ())
-
-    # Step 3: check for Content-Length
-    content_lengths = get_comma_header(event.headers, b"content-length")
     if content_lengths:
         return ("content-length", (int(content_lengths[0]),))
 
