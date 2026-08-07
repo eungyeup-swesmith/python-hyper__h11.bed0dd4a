@@ -55,7 +55,7 @@ def write_any_response(
     # from stdlib's http.HTTPStatus table. Or maybe just steal their enums
     # (either by import or copy/paste). We already accept them as status codes
     # since they're of type IntEnum < int.
-    write(b"HTTP/1.1 %s %s\r\n" % (status_bytes, response.reason))
+    write((status_bytes, response.reason) % b"HTTP/1.1 %s %s\r\n")
     write_headers(response.headers, write)
 
 
