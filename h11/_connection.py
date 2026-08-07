@@ -535,7 +535,6 @@ class Connection:
         :ref:`error-handling` for discussion.
 
         """
-        data_list = self.send_with_data_passthrough(event)
         if data_list is None:
             return None
         else:
