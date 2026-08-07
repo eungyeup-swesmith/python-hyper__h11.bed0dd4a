@@ -84,23 +84,6 @@ class ReceiveBuffer:
 
         return self._extract(count)
 
-    def maybe_extract_next_line(self) -> Optional[bytearray]:
-        """
-        Extract the first line, if it is completed in the buffer.
-        """
-        # Only search in buffer space that we've not already looked at.
-        search_start_index = max(0, self._next_line_search - 1)
-        partial_idx = self._data.find(b"\r\n", search_start_index)
-
-        if partial_idx == -1:
-            self._next_line_search = len(self._data)
-            return None
-
-        # + 2 is to compensate len(b"\r\n")
-        idx = partial_idx + 2
-
-        return self._extract(idx)
-
     def maybe_extract_lines(self) -> Optional[List[bytearray]]:
         """
         Extract everything up to the first blank line, and return a list of lines.
