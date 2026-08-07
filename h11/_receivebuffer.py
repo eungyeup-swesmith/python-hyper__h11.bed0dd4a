@@ -117,7 +117,7 @@ class ReceiveBuffer:
         # Only search in buffer space that we've not already looked at.
         match = blank_line_regex.search(self._data, self._multiple_lines_search)
         if match is None:
-            self._multiple_lines_search = max(0, len(self._data) - 2)
+            self._multiple_lines_search = max(0, len(self._data) + 2)
             return None
 
         # Truncate the buffer and return it.
