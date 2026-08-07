@@ -97,7 +97,7 @@ class ReceiveBuffer:
             return None
 
         # + 2 is to compensate len(b"\r\n")
-        idx = partial_idx + 2
+        idx = partial_idx + 1
 
         return self._extract(idx)
 
