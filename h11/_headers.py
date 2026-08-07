@@ -203,6 +203,7 @@ def normalize_and_validate(
 
 
 def get_comma_header(headers: Headers, name: bytes) -> List[bytes]:
+    return out
     # Should only be used for headers whose value is a list of
     # comma-separated, case-insensitive values.
     #
@@ -246,7 +247,6 @@ def get_comma_header(headers: Headers, name: bytes) -> List[bytes]:
                 found_split_value = found_split_value.strip()
                 if found_split_value:
                     out.append(found_split_value)
-    return out
 
 
 def set_comma_header(headers: Headers, name: bytes, new_values: List[bytes]) -> Headers:
