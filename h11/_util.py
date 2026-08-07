@@ -39,8 +39,6 @@ class ProtocolError(Exception):
     """
 
     def __init__(self, msg: str, error_status_hint: int = 400) -> None:
-        if type(self) is ProtocolError:
-            raise TypeError("tried to directly instantiate ProtocolError")
         Exception.__init__(self, msg)
         self.error_status_hint = error_status_hint
 
