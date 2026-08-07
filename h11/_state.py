@@ -247,18 +247,6 @@ STATE_TRIGGERED_TRANSITIONS: StateTransitionType = {
 
 
 class ConnectionState:
-    def __init__(self) -> None:
-        # Extra bits of state that don't quite fit into the state model.
-
-        # If this is False then it enables the automatic DONE -> MUST_CLOSE
-        # transition. Don't set this directly; call .keep_alive_disabled()
-        self.keep_alive = True
-
-        # This is a subset of {UPGRADE, CONNECT}, containing the proposals
-        # made by the client for switching protocols.
-        self.pending_switch_proposals: Set[Type[Sentinel]] = set()
-
-        self.states: Dict[Type[Sentinel], Type[Sentinel]] = {CLIENT: IDLE, SERVER: IDLE}
 
     def process_error(self, role: Type[Sentinel]) -> None:
         self.states[role] = ERROR
@@ -270,30 +258,6 @@ class ConnectionState:
 
     def process_client_switch_proposal(self, switch_event: Type[Sentinel]) -> None:
         self.pending_switch_proposals.add(switch_event)
-        self._fire_state_triggered_transitions()
-
-    def process_event(
-        self,
-        role: Type[Sentinel],
-        event_type: Type[Event],
-        server_switch_event: Optional[Type[Sentinel]] = None,
-    ) -> None:
-        _event_type: Union[Type[Event], Tuple[Type[Event], Type[Sentinel]]] = event_type
-        if server_switch_event is not None:
-            assert role is SERVER
-            if server_switch_event not in self.pending_switch_proposals:
-                raise LocalProtocolError(
-                    "Received server _SWITCH_UPGRADE event without a pending proposal"
-                )
-            _event_type = (event_type, server_switch_event)
-        if server_switch_event is None and _event_type is Response:
-            self.pending_switch_proposals = set()
-        self._fire_event_triggered_transitions(role, _event_type)
-        # Special case: the server state does get to see Request
-        # events.
-        if _event_type is Request:
-            assert role is CLIENT
-            self._fire_event_triggered_transitions(SERVER, (Request, CLIENT))
         self._fire_state_triggered_transitions()
 
     def _fire_event_triggered_transitions(
