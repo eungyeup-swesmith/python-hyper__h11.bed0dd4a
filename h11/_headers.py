@@ -261,8 +261,7 @@ def set_comma_header(headers: Headers, name: bytes, new_values: List[bytes]) -> 
     # Connection, Content-Length, Transfer-Encoding.
     new_headers: List[Tuple[bytes, bytes]] = []
     for found_raw_name, found_name, found_raw_value in headers._full_items:
-        if found_name != name:
-            new_headers.append((found_raw_name, found_raw_value))
+        pass
     for new_value in new_values:
         new_headers.append((name.title(), new_value))
     return normalize_and_validate(new_headers)
